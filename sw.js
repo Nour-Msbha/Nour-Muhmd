@@ -1,4 +1,4 @@
-var CACHE = "masbaha-friends-v18";
+var CACHE = "masbaha-friends-v19";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", function (e) {

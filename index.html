@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1e8d6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#e5d8bb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1714" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,13 +44,13 @@ body { margin: 0; font-size: 14px; }
 <style>
 /* Layout: chips for the six adhkar, a bead ring that is itself the tap target, a hasanat strip, then the rosary size and controls. Each dhikr owns one color. */
 :root {
-  --bg: #f1e8d6;
-  --surface: #f8f1e2;
+  --bg: #e5d8bb;
+  --surface: #eee3c9;
   --fg: #2a3a30;
   --muted: #6b6650;
   --gold: #8a5d0c;
-  --bead-off: #d8ccb2;
-  --line: #e0d4ba;
+  --bead-off: #c9bb99;
+  --line: #d3c4a1;
   --on-accent: #fffdf6;
   --d0: #3f7160;
   --d1: #43709a;
@@ -1304,7 +1304,7 @@ header { flex-wrap: wrap; }
     moon.style.display = d ? "none" : "";
     btn.setAttribute("aria-pressed", d ? "true" : "false");
     btn.title = d ? "التحويل إلى الوضع النهاري" : "التحويل إلى الوضع الليلي";
-    var c = d ? "#0b1714" : "#f1e8d6";
+    var c = d ? "#0b1714" : "#e5d8bb";
     var ms = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < ms.length; i++) { ms[i].setAttribute("content", c); ms[i].removeAttribute("media"); }
   }
@@ -1500,6 +1500,16 @@ var TJ = (function () {
     ov.querySelector("#wT").textContent = "سورة الأسبوع";
     h += '<div class="sw"><div class="card"><h3>سورة ' + NAMES[n - 1] + '</h3><div class="sv">السورة رقم ' + ar(n) + " من ١١٤ · " + (left <= 1 ? "آخر يوم من الأسبوع، اكتبي ما استفدتِه" : "متبقٍّ " + ar(left) + " أيام") + '</div>' +
       '<div class="row"><button type="button" id="sP">السورة السابقة</button><button type="button" id="sN">الانتقال للتالية الآن</button><a class="lk" target="_blank" rel="noopener" href="https://quran.com/' + n + '">التفسير والترجمة</a></div></div>';
+    h += '<div class="card"><b>قراءتي هذا الأسبوع</b><div class="dy">';
+    var wk = [], dd, doneN = 0, td = iso(new Date()), dn = sw.done || (sw.done = {}), key;
+    for (dd = 0; dd < 7; dd++) { var xd = new Date(sw.start + "T12:00:00"); xd.setDate(xd.getDate() + dd); var ki = iso(xd); key = n + "|" + ki; var ok = !!dn[key]; if (ok) doneN++; h += '<span class="d' + (ok ? " ok" : "") + (ki === td ? " t" : "") + '">' + (ok ? "✓" : ar(dd + 1)) + "</span>"; }
+    h += '</div><div class="sv">أتممتِ قراءة السورة ' + ar(doneN) + " من ٧ أيام</div>";
+    var tL = 0; data[n - 1].forEach(function (t) { tL += letters(t); });
+    h += dn[n + "|" + td] ? '<div class="sv">✓ سجّلتِ قراءة اليوم، تقبّل الله منك</div>' : '<div class="row"><button type="button" id="sDone">أتممتُ قراءة السورة اليوم ✓ · +' + (tL * 10).toLocaleString("ar-EG") + " حسنة</button></div>";
+    h += "</div>";
+    h += '<div class="card"><details><summary>اختيار سورة أخرى</summary><div class="grid">';
+    NAMES.forEach(function (nm, k) { h += '<button type="button" class="gb' + (k + 1 === n ? " on" : "") + '" data-n="' + (k + 1) + '">' + nm + "</button>"; });
+    h += "</div></details></div>";
     var f = SF[n];
     h += '<div class="card"><details open><summary>فضائل السورة</summary><ul>';
     if (f) f.forEach(function (x) { h += "<li>" + esc(x) + "</li>"; });
@@ -1515,16 +1525,33 @@ var TJ = (function () {
     data[n - 1].forEach(function (t, i) { h += TJ.render(t) + ' <span class="an" style="cursor:default">﴿' + ar(i + 1) + "﴾</span> "; });
     h += "</div></div></div>";
     var body = ov.querySelector("#wB"); body.innerHTML = h; body.scrollTop = 0;
+    var bd = body.querySelector("#sDone");
+    if (bd) bd.onclick = function () { sw.done[n + "|" + iso(new Date())] = 1; swSave(); if (window.__addQuranHasanat) window.__addQuranHasanat(tL * 10); var y = body.scrollTop; showSw(); body.scrollTop = y; };
+    Array.prototype.forEach.call(body.querySelectorAll(".gb"), function (b) { b.onclick = function () { sw.n = +b.getAttribute("data-n"); sw.start = iso(new Date()); swSave(); showSw(); }; });
     var ta = body.querySelector("#sT"), tm;
     ta.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(function () { var o = notes(); o[n] = ta.value; try { localStorage.setItem(SW_NOTES, JSON.stringify(o)); body.querySelector("#sS").textContent = "تم الحفظ ✓"; } catch (e) {} }, 500); });
     body.querySelector("#sP").onclick = function () { sw.n = n === 1 ? 114 : n - 1; sw.start = iso(new Date()); swSave(); showSw(); };
     body.querySelector("#sN").onclick = function () { sw.n = n === 114 ? 1 : n + 1; sw.start = iso(new Date()); swSave(); showSw(); };
   }
+  var HABIB = [["أخلاقه ﷺ", [["لا يختار إلا الأيسر", "قالت عائشة رضي الله عنها: «ما خُيِّر رسول الله ﷺ بين أمرين إلا اختار أيسرهما ما لم يكن إثمًا، فإن كان إثمًا كان أبعد الناس منه».", "متفق عليه (البخاري ٣٥٦٠، مسلم ٢٣٢٧)"], ["أحسن الناس خلقًا", "قال أنس رضي الله عنه: «كان رسول الله ﷺ أحسن الناس خلقًا».", "متفق عليه"], ["أجود الناس", "قال ابن عباس رضي الله عنهما: «كان النبي ﷺ أجود الناس، وكان أجود ما يكون في رمضان حين يلقاه جبريل».", "متفق عليه"], ["ما قال: لا", "قال جابر رضي الله عنه: «ما سُئل رسول الله ﷺ شيئًا قط فقال: لا».", "متفق عليه"], ["حياؤه", "قال أبو سعيد الخدري رضي الله عنه: «كان النبي ﷺ أشدّ حياءً من العذراء في خِدرها، فإذا رأى شيئًا يكرهه عرفناه في وجهه».", "متفق عليه"], ["ليس فاحشًا", "قال ﷺ: «إن من خياركم أحسنكم أخلاقًا»، وكان عبد الله بن عمرو يقول: «لم يكن رسول الله ﷺ فاحشًا ولا متفحشًا».", "متفق عليه"], ["شجاعته", "فزع أهل المدينة ليلةً من صوت، فانطلق ناس قِبَل الصوت، فتلقّاهم النبي ﷺ راجعًا وقد سبقهم إليه، على فرس لأبي طلحة عُرْي في عنقه السيف، وهو يقول: «لم تُراعوا، لم تُراعوا».", "متفق عليه"], ["تواضعه", "قال أنس رضي الله عنه: «إن كانت الأَمَة من إماء أهل المدينة لتأخذ بيد رسول الله ﷺ فتنطلق به حيث شاءت».", "رواه البخاري"], ["خادمٌ عشر سنين", "قال أنس رضي الله عنه: «خدمتُ النبي ﷺ عشر سنين، فما قال لي: أفٍّ قط، ولا قال لشيء فعلتُه: لِمَ فعلتَه؟ ولا لشيء لم أفعله: ألا فعلتَ كذا؟».", "متفق عليه (البخاري ٦٠٣٨، مسلم ٢٣٠٩)"], ["في بيته ﷺ", "سُئلت عائشة رضي الله عنها: ما كان النبي ﷺ يصنع في بيته؟ قالت: «كان يكون في مهنة أهله — تعني خدمة أهله — فإذا حضرت الصلاة قام إلى الصلاة».", "رواه البخاري (٦٧٦)"], ["ما ضرب بيده شيئًا", "قالت عائشة رضي الله عنها: «ما ضرب رسول الله ﷺ شيئًا قط بيده، ولا امرأةً ولا خادمًا، إلا أن يجاهد في سبيل الله».", "رواه مسلم (٢٣٢٨)"], ["لا ينتقم لنفسه", "قالت عائشة رضي الله عنها: «ما انتقم رسول الله ﷺ لنفسه في شيء يُؤتى إليه قط، إلا أن تُنتهك حرمة الله فينتقم لله».", "متفق عليه"], ["ما عاب طعامًا", "قال أبو هريرة رضي الله عنه: «ما عاب رسول الله ﷺ طعامًا قط، إن اشتهاه أكله، وإن كرهه تركه».", "متفق عليه"], ["وفاؤه لخديجة", "قالت عائشة: كان النبي ﷺ إذا ذبح الشاة يقول: «أرسلوا بها إلى أصدقاء خديجة».", "رواه مسلم (٢٤٣٥)"], ["ابتسامته", "قال جرير بن عبد الله رضي الله عنه: «ما حجبني رسول الله ﷺ منذ أسلمتُ، ولا رآني إلا تبسّم في وجهي».", "متفق عليه (البخاري ٣٠٣٥، مسلم ٢٤٧٥)"]]], ["رحمته ﷺ", [["رحمته بالأطفال", "قبّل النبي ﷺ الحسن بن علي وعنده الأقرع بن حابس، فقال الأقرع: إن لي عشرة من الولد ما قبّلتُ منهم أحدًا. فنظر إليه رسول الله ﷺ ثم قال: «من لا يَرحَم لا يُرحَم».", "متفق عليه (البخاري ٥٩٩٧، مسلم ٢٣١٨)"], ["يحمل أمامة وهو يصلي", "كان النبي ﷺ يصلي وهو حامل أمامة بنت زينب بنت رسول الله ﷺ، فإذا سجد وضعها، وإذا قام حملها.", "متفق عليه (حديث أبي قتادة)"], ["يخفّف لبكاء الصبي", "قال ﷺ: «إني لأدخل في الصلاة وأنا أريد أن أطوّل فيها، فأسمع بكاء الصبي، فأتجوّز في صلاتي مما أعلم من شدة وَجْد أمه من بكائه».", "رواه البخاري"], ["أرحم من الأم بولدها", "قدم على النبي ﷺ سبيٌ، فإذا امرأة من السبي تسعى، إذ وجدت صبيًّا فألصقته ببطنها وأرضعته، فقال ﷺ: «أترون هذه المرأة طارحةً ولدها في النار؟» قلنا: لا والله. فقال: «لَلّهُ أرحم بعباده من هذه بولدها».", "متفق عليه (حديث عمر)"], ["الرفق بالأعرابي", "بال أعرابي في المسجد فقام إليه الناس ليقعوا به، فنهاهم النبي ﷺ وأمرهم أن يصبّوا على بوله ماءً، وقال: «فإنما بُعثتم ميسّرين ولم تُبعثوا معسّرين».", "رواه البخاري (٢٢٠)"], ["الرحمة بالحيوان", "قال ﷺ: «بينما رجل يمشي بطريق اشتدّ عليه العطش، فوجد بئرًا فنزل فيها فشرب، ثم خرج فإذا كلب يلهث يأكل الثرى من العطش، فسقاه، فشكر الله له فغفر له». قالوا: وإن لنا في البهائم أجرًا؟ قال: «في كل كبدٍ رطبةٍ أجر».", "متفق عليه"], ["يعود الغلام اليهودي", "كان غلام يهودي يخدم النبي ﷺ فمرض، فأتاه النبي ﷺ يعوده، فقعد عند رأسه وعرض عليه الإسلام، فأسلم، فخرج النبي ﷺ وهو يقول: «الحمد لله الذي أنقذه بي من النار».", "رواه البخاري (حديث أنس)"], ["أمتي أمتي", "تلا النبي ﷺ قول الله في إبراهيم وعيسى عليهما السلام، ثم رفع يديه وقال: «اللهم أمتي أمتي» وبكى، فأرسل الله إليه جبريل يسأله عن بكائه، فأخبره، فقال الله: «إنا سنرضيك في أمتك ولا نسوءك».", "رواه مسلم (٢٠٢)"], ["العفو عن ثمامة", "أسر الصحابة ثمامة بن أثال سيّد بني حنيفة وربطوه بسارية في المسجد، وكان النبي ﷺ يمرّ عليه ويسأله، ثم قال: «أطلقوا ثمامة»، فاغتسل ودخل في الإسلام.", "متفق عليه (البخاري ٤٦٢، مسلم ١٧٦٤)"]]], ["صبره ﷺ", [["يوم الطائف", "سألته عائشة: هل أتى عليك يوم كان أشد من يوم أحد؟ فذكر ما لقي من أهل الطائف، فعرض عليه ملك الجبال أن يُطبق عليهم الأخشبين، فقال ﷺ: «بل أرجو أن يُخرج الله من أصلابهم من يعبد الله وحده لا يشرك به شيئًا».", "متفق عليه (البخاري ٣٢٣١، مسلم ١٧٩٥)"], ["سلا الجزور", "وضع بعض المشركين سلا جزور على ظهر النبي ﷺ وهو ساجد عند الكعبة، فلم يرفع رأسه حتى جاءت فاطمة فأزالته عنه، ثم دعا عليهم ﷺ.", "متفق عليه (حديث ابن مسعود)"], ["جرح أُحد", "قال عبد الله بن مسعود رضي الله عنه: «كأني أنظر إلى النبي ﷺ يحكي نبيًّا من الأنبياء ضربه قومه فأدموه، وهو يمسح الدم عن وجهه ويقول: رب اغفر لقومي فإنهم لا يعلمون».", "متفق عليه"], ["في الغار", "قال أبو بكر رضي الله عنه: لو أن أحدهم نظر إلى قدميه لأبصرنا تحت قدميه. فقال ﷺ: «يا أبا بكر، ما ظنك باثنين الله ثالثهما؟».", "متفق عليه (البخاري ٣٦٥٣، مسلم ٢٣٨١)"], ["حجر على البطن", "قال جابر رضي الله عنه في الخندق: أصابهم جوع شديد، فرأى النبي ﷺ وقد ربط على بطنه حجرًا من الجوع.", "رواه البخاري"], ["ما شبع آل محمد", "قالت عائشة رضي الله عنها: «ما شبع آل محمد ﷺ منذ قدم المدينة من طعام بُرٍّ ثلاث ليالٍ تباعًا حتى قُبض».", "متفق عليه"], ["شهور بلا نار", "قالت عائشة رضي الله عنها لعروة: «إن كنّا لننظر إلى الهلال ثم الهلال ثم الهلال، ثلاثة أهلّة في شهرين، وما أُوقدت في أبيات رسول الله ﷺ نار»، وطعامهم الأسودان: التمر والماء.", "متفق عليه"], ["وعك شديد", "دخل ابن مسعود على النبي ﷺ وهو يُوعك فمسّه بيده فقال: إنك لتُوعك وعكًا شديدًا. قال ﷺ: «أجل، إني أُوعك كما يُوعك رجلان منكم».", "متفق عليه"], ["الصبر عند الصدمة الأولى", "مرّ النبي ﷺ بامرأة تبكي عند قبر فقال: «اتقي الله واصبري». فقالت: إليك عنّي، فإنك لم تُصَب بمصيبتي. فلما عرفت أنه النبي ﷺ جاءت لا تجد عنده بوابين فقالت: لم أعرفك. فقال ﷺ: «إنما الصبر عند الصدمة الأولى».", "متفق عليه (حديث أنس)"], ["بكاؤه على إبراهيم", "لما مات ابنه إبراهيم دمعت عيناه ﷺ وقال: «إن العين تدمع، والقلب يحزن، ولا نقول إلا ما يرضي ربنا، وإنا بفراقك يا إبراهيم لمحزونون».", "رواه البخاري"], ["لكنكم تستعجلون", "شكا خباب بن الأرت إلى النبي ﷺ ما يلقون من المشركين وهو متوسد بُردة في ظل الكعبة، فذكّرهم بمن قبلهم ممن نُشر بالمناشير ولم يصدّه ذلك عن دينه، وقال: «والله ليُتِمَّنّ الله هذا الأمر… ولكنكم تستعجلون».", "رواه البخاري"]]]];
+  function showHabib() {
+    ov.querySelector("#wT").textContent = "عن الحبيب ﷺ";
+    var h = '<div class="hb">';
+    HABIB.forEach(function (sec, si) {
+      h += '<details' + (si === 0 ? " open" : "") + '><summary class="hs">' + esc(sec[0]) + " (" + ar(sec[1].length) + ")</summary>";
+      sec[1].forEach(function (x) { h += '<div class="card"><h3>' + esc(x[0]) + "</h3>" + esc(x[1]) + '<div class="src">' + esc(x[2]) + "</div></div>"; });
+      h += "</details>";
+    });
+    h += '<div class="src" style="text-align:center">مواقف من السيرة الصحيحة بالمعنى، والعبارات بين « » لفظ الحديث، ومع كل موقف مصدره.</div></div>';
+    var body = ov.querySelector("#wB"); body.innerHTML = h; body.scrollTop = 0;
+  }
   function setMode(m) {
     mode = m;
-    ov.querySelector("#tD").setAttribute("aria-pressed", String(m === "d")); ov.querySelector("#tS").setAttribute("aria-pressed", String(m === "s"));
+    ov.querySelector("#tD").setAttribute("aria-pressed", String(m === "d")); ov.querySelector("#tS").setAttribute("aria-pressed", String(m === "s")); ov.querySelector("#tH").setAttribute("aria-pressed", String(m === "h"));
     ov.querySelector(".wf").style.display = m === "d" ? "" : "none";
+    ov.querySelector("#wLg").style.display = m === "h" ? "none" : "";
     ov.querySelector("#wP").style.visibility = ov.querySelector("#wN").style.visibility = m === "d" ? "" : "hidden";
+    if (m === "h") return showHabib();
     if (!data) return;
     if (m === "d") show(); else showSw();
   }
@@ -1551,12 +1578,12 @@ var TJ = (function () {
       "#wird .bs{text-align:center;margin:6px 0}#wird .an{font-size:.95rem;color:var(--gold);white-space:nowrap}" +
       "#wird .wf{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);display:flex;gap:8px;align-items:center}" +
       "#wird .done{flex:1;border:0;border-radius:999px;padding:11px;font:inherit;font-weight:600;background:var(--accent);color:var(--on-accent);cursor:pointer}" +
-      "#wird .an{cursor:pointer;padding:2px 3px;border-radius:8px}#wird .an.ok{opacity:.45}#wird .an.sel{background:var(--gold);color:var(--bg);opacity:1}#wird .sb{display:block;margin:6px auto 0;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;font:inherit;font-size:.72rem;padding:3px 12px;cursor:pointer}#wird .rec{border:1px solid var(--accent);background:transparent;color:var(--fg);border-radius:14px;padding:8px 12px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;flex:1}#wird .rec[hidden]{display:none}#wird .wf{flex-wrap:wrap}#wird .tabs{display:flex;gap:6px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line)}#wird .tabs button{flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px;font:inherit;font-size:.8rem;cursor:pointer}#wird .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}#wird .sw{font-family:var(--font-body);font-size:.85rem;line-height:1.9;text-align:right}#wird .sw .card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;margin:10px 0}#wird .sw h3{margin:0 0 4px;font-size:1rem;color:var(--gold)}#wird .sw .sv{color:var(--muted);font-size:.78rem}#wird .sw ul{margin:4px 0 0;padding:0 18px}#wird .sw li{margin-bottom:6px}#wird .sw summary{cursor:pointer;color:var(--gold);font-weight:600}#wird .sw textarea{width:100%;min-height:110px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;padding:8px;resize:vertical;box-sizing:border-box}#wird .sw .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#wird .sw .row button{flex:1;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:6px 10px;font:inherit;font-size:.75rem;cursor:pointer}#wird .sw a{color:var(--gold)}#wird .sw .qt{font-family:var(--font-display);font-size:1.5rem;line-height:2.5;text-align:right}#wird .sw p{margin:4px 0}#wird .note{font-size:.68rem;color:var(--muted);text-align:center;padding:2px 12px 6px}" +
+      "#wird .an{cursor:pointer;padding:2px 3px;border-radius:8px}#wird .an.ok{opacity:.45}#wird .an.sel{background:var(--gold);color:var(--bg);opacity:1}#wird .sb{display:block;margin:6px auto 0;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;font:inherit;font-size:.72rem;padding:3px 12px;cursor:pointer}#wird .rec{border:1px solid var(--accent);background:transparent;color:var(--fg);border-radius:14px;padding:8px 12px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;flex:1}#wird .rec[hidden]{display:none}#wird .wf{flex-wrap:wrap}#wird .tabs{display:flex;gap:6px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line)}#wird .tabs button{flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px;font:inherit;font-size:.8rem;cursor:pointer}#wird .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}#wird .sw{font-family:var(--font-body);font-size:.85rem;line-height:1.9;text-align:right}#wird .sw .card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;margin:10px 0}#wird .sw h3{margin:0 0 4px;font-size:1rem;color:var(--gold)}#wird .sw .sv{color:var(--muted);font-size:.78rem}#wird .sw ul{margin:4px 0 0;padding:0 18px}#wird .sw li{margin-bottom:6px}#wird .sw summary{cursor:pointer;color:var(--gold);font-weight:600}#wird .sw textarea{width:100%;min-height:110px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;padding:8px;resize:vertical;box-sizing:border-box}#wird .sw .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#wird .sw .row button{flex:1;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:6px 10px;font:inherit;font-size:.75rem;cursor:pointer}#wird .sw a{color:var(--gold)}#wird .sw .qt{font-family:var(--font-display);font-size:1.5rem;line-height:2.5;text-align:right}#wird .sw .dy{display:flex;gap:6px;margin:8px 0}#wird .sw .dy .d{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:4px 0;font-size:.8rem;color:var(--muted)}#wird .sw .dy .d.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}#wird .sw .dy .d.t{border-color:var(--gold);border-width:2px}#wird .sw .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#wird .sw .gb{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:7px 2px;font:inherit;font-size:.78rem;cursor:pointer}#wird .sw .gb.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}#wird .hb .hs{cursor:pointer;color:var(--gold);font-weight:700;font-size:1.05rem;margin:14px 0 2px}#wird .hb h3{margin:0 0 4px;font-size:.98rem;color:var(--gold)}#wird .hb .card{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;margin:10px 0;font-family:var(--font-body);font-size:.88rem;line-height:2;text-align:right}#wird .hb .src{color:var(--muted);font-size:.74rem}#wird .sw p{margin:4px 0}#wird .note{font-size:.68rem;color:var(--muted);text-align:center;padding:2px 12px 6px}" +
       "#qBtn{padding:0;width:30px;height:30px;justify-content:center;align-items:center}#qBtn svg{width:16px;height:16px}";
     document.head.appendChild(css);
     ov = document.createElement("div"); ov.id = "wird"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "الورد اليومي");
     ov.innerHTML = '<div class="wh"><button class="wb" id="wX" type="button" aria-label="إغلاق">✕</button><button class="wb" id="wN" type="button" aria-label="الجزء التالي">‹</button><h2 id="wT"></h2><button class="wb" id="wP" type="button" aria-label="الجزء السابق">›</button><button class="wb" id="wL" type="button">الألوان</button></div>' +
-      '<div class="tabs"><button type="button" id="tD" aria-pressed="true">الورد اليومي</button><button type="button" id="tS" aria-pressed="false">سورة الأسبوع</button></div><div class="leg" id="wLg"></div><div class="wt" id="wB" lang="ar" dir="rtl"></div>' +
+      '<div class="tabs"><button type="button" id="tD" aria-pressed="true">الورد اليومي</button><button type="button" id="tS" aria-pressed="false">سورة الأسبوع</button><button type="button" id="tH" aria-pressed="false">عن الحبيب ﷺ</button></div><div class="leg" id="wLg"></div><div class="wt" id="wB" lang="ar" dir="rtl"></div>' +
       '<div class="note">اضغطي على رقم الآية لتسجيل وقوفك عندها. الحسنات: «من قرأ حرفًا من كتاب الله فله به حسنة والحسنة بعشر أمثالها» — الترمذي. العدّ تقريبي، والله يضاعف لمن يشاء. التلوين آلي فراجعيه على مصحفك. النص من Tanzil</div>' +
       '<div class="wf"><button class="rec" id="wR" type="button" hidden></button><button class="done" id="wD" type="button"></button></div>';
     document.body.appendChild(ov);
@@ -1565,6 +1592,7 @@ var TJ = (function () {
     ov.querySelector("#wX").onclick = close;
     ov.querySelector("#tD").onclick = function () { setMode("d"); };
     ov.querySelector("#tS").onclick = function () { setMode("s"); };
+    ov.querySelector("#tH").onclick = function () { setMode("h"); };
     ov.querySelector("#wP").onclick = function () { go(cur === 1 ? 30 : cur - 1); };
     ov.querySelector("#wN").onclick = function () { go(cur === 30 ? 1 : cur + 1); };
     ov.querySelector("#wL").onclick = function () { lg.hidden = !lg.hidden; };
@@ -1629,6 +1657,7 @@ var TJ = (function () {
   function open() {
     if (!ov) build();
     ov.hidden = false; cur = st.j; document.body.style.overflow = "hidden";
+    if (mode === "h") { showHabib(); return; }
     if (data) { if (mode === "s") showSw(); else show(); return; }
     ov.querySelector("#wB").textContent = "جارٍ التحميل…";
     fetch("quran.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { data = j; if (mode === "s") showSw(); else show(); })
